@@ -7,6 +7,8 @@ modules = [
     "sklearn",
     "fastapi",
     "pydantic",
+    "uvicorn",
+    "dotenv",
 ]
 
 for name in modules:

@@ -54,7 +54,8 @@ for path in root.rglob('*'):
 
 print('Verification summary')
 print(f'Week folders found: {len(week_dirs)}')
-print(f'Projects found: {len([p for p in (root / "projects").iterdir() if p.is_dir()])}')
+project_dirs = [p for p in (root / "projects").iterdir() if p.is_dir() and p.name != "__pycache__"]
+print(f'Projects found: {len(project_dirs)}')
 if errors:
     print('FAIL')
     for e in errors:

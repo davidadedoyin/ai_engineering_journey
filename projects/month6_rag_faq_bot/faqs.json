@@ -1,0 +1,42 @@
+[
+  {
+    "id": "setup",
+    "question": "How do I set up this AI engineering journey?",
+    "answer": "Install Python, VS Code, and Git. Create a virtual environment, install the repository requirements, and follow SETUP.md."
+  },
+  {
+    "id": "titanic-data",
+    "question": "Where can I get the Titanic dataset?",
+    "answer": "Download the Titanic training CSV from Kaggle. The survival API expects columns survived, pclass, sex, age, sibsp, parch, fare, and embarked."
+  },
+  {
+    "id": "train-api",
+    "question": "How do I train the Titanic prediction API?",
+    "answer": "Start the month 3 API and POST your Titanic CSV file to /train. After training succeeds, send passenger features to /predict."
+  },
+  {
+    "id": "sentiment",
+    "question": "How does the sentiment project work?",
+    "answer": "The sentiment API uses a small offline word lexicon. It is a teaching baseline, not a production-grade or general-purpose language model."
+  },
+  {
+    "id": "smart-replies",
+    "question": "How does the smart reply assistant work?",
+    "answer": "The assistant can draft replies with a small offline rule-based baseline. If Anthropic credentials and the SDK are configured, it can optionally use an Anthropic model."
+  },
+  {
+    "id": "rag",
+    "question": "What is retrieval augmented generation?",
+    "answer": "Retrieval augmented generation finds relevant local documents and provides them as context for an answer. This FAQ bot uses TF-IDF retrieval and returns source IDs with matching answers."
+  },
+  {
+    "id": "api-key",
+    "question": "Where should I store API keys?",
+    "answer": "Keep API keys in a local .env file or environment variables. Never commit secrets; the repository ignores .env files."
+  },
+  {
+    "id": "tests",
+    "question": "How do I run the tests?",
+    "answer": "Install requirements.txt and run pytest from the repository root. The tests cover the offline project workflows without requiring API credentials."
+  }
+]

@@ -15,6 +15,10 @@ This file tracks the work completed in this repo.
 - [x] Week 10: linear regression created and validated | status: DONE | date: 2026-10-26
 - [x] Week 11: classification and decision trees created and validated | status: DONE | date: 2026-10-26
 - [x] Month 1 capstone: expense tracker created | status: DONE | date: 2026-10-26
-- [ ] Weeks 12-24: complete roadmap implementation | status: TODO
-- [x] Verification: full automated verification script run | status: DONE | date: 2026-10-26
-- [ ] Final flagship app: end-to-end chat assistant | status: TODO
+- [x] Month 3 capstone: trainable Titanic survival API | status: DONE | date: 2026-12-06
+- [x] Month 4 capstone: offline sentiment analysis API | status: DONE | date: 2026-12-06
+- [x] Month 5 capstone: offline-first smart reply API | status: DONE | date: 2026-12-06
+- [x] Month 6 capstone: local TF-IDF FAQ retrieval API | status: DONE | date: 2026-12-06
+- [ ] Weeks 12-24: define learning goals and complete curriculum | status: TODO
+- [x] Verification: full automated verification script run | status: DONE | date: 2026-12-06
+- [x] Final flagship app: local RAG chat API and CLI with optional Anthropic generation | status: DONE | date: 2026-12-06
