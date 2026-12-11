@@ -3,7 +3,7 @@ import asyncio
 import httpx
 import pandas as pd
 
-from flagship_chat_assistant.app import answer_question
+from flagship_chat_assistant.app import app as flagship_app, answer_question
 from projects.month3_titanic_api import app as titanic_api
 from projects.month3_titanic_api.app import Passenger, train_model
 from projects.month4_sentiment_api.app import analyze_sentiment
@@ -116,3 +116,174 @@ def test_flagship_uses_local_answer_without_provider(monkeypatch):
     assert response["mode"] == "offline"
     assert response["sources"]
     assert ".env" in response["answer"]
+
+
+def test_rag_retrieves_exact_api_key_question():
+    matches = retrieve("Where should I store API keys?")
+
+    assert matches
+    assert matches[0]["id"] == "api-key"
+
+
+def test_rag_understands_different_wording():
+    matches = retrieve("How do I keep my secret keys safe?")
+
+    assert matches
+    assert matches[0]["id"] == "api-key"
+
+
+def test_rag_handles_empty_question():
+    assert retrieve("") == []
+    assert retrieve("   ") == []
+
+
+def test_rag_respects_result_limit():
+    matches = retrieve("API", limit=1)
+
+    assert len(matches) <= 1
+
+
+def test_rag_rejects_results_below_threshold(monkeypatch):
+    monkeypatch.setattr(
+        "projects.month6_rag_faq_bot.rag.MIN_SCORE",
+        1.0,
+    )
+
+    assert retrieve("Where should I store API keys?") == []
+
+
+
+def test_chat_rejects_missing_api_key(monkeypatch):
+    monkeypatch.setattr(
+        "flagship_chat_assistant.app.APP_API_KEY",
+        "test-secret",
+    )
+
+    async def send_request():
+        transport = httpx.ASGITransport(app=flagship_app)
+        async with httpx.AsyncClient(
+            transport=transport,
+            base_url="http://testserver",
+        ) as client:
+            return await client.post(
+                "/chat",
+                json={"message": "Where should I store API keys?"},
+            )
+
+    response = asyncio.run(send_request())
+
+    assert response.status_code == 401
+
+
+def test_chat_rejects_invalid_api_key(monkeypatch):
+    monkeypatch.setattr(
+        "flagship_chat_assistant.app.APP_API_KEY",
+        "test-secret",
+    )
+
+    async def send_request():
+        transport = httpx.ASGITransport(app=flagship_app)
+        async with httpx.AsyncClient(
+            transport=transport,
+            base_url="http://testserver",
+        ) as client:
+            return await client.post(
+                "/chat",
+                headers={"X-API-Key": "wrong-secret"},
+                json={"message": "Where should I store API keys?"},
+            )
+
+    response = asyncio.run(send_request())
+
+    assert response.status_code == 401
+
+
+def test_chat_accepts_valid_api_key_offline(monkeypatch):
+    monkeypatch.setattr(
+        "flagship_chat_assistant.app.APP_API_KEY",
+        "test-secret",
+    )
+    monkeypatch.setattr(
+        "flagship_chat_assistant.app.generate_text",
+        lambda *args, **kwargs: None,
+    )
+
+    async def send_request():
+        transport = httpx.ASGITransport(app=flagship_app)
+        async with httpx.AsyncClient(
+            transport=transport,
+            base_url="http://testserver",
+        ) as client:
+            return await client.post(
+                "/chat",
+                headers={"X-API-Key": "test-secret"},
+                json={"message": "Where should I store API keys?"},
+            )
+
+    response = asyncio.run(send_request())
+
+    assert response.status_code == 200
+    assert response.json()["mode"] == "offline"
+    assert "api-key" in response.json()["sources"]
+
+
+
+def test_health_endpoint_is_public():
+    async def send_request():
+        transport = httpx.ASGITransport(app=flagship_app)
+        async with httpx.AsyncClient(
+            transport=transport,
+            base_url="http://testserver",
+        ) as client:
+            return await client.get("/health")
+
+    response = asyncio.run(send_request())
+
+    assert response.status_code == 200
+    assert response.json()["status"] == "ok"
+
+
+def test_chat_returns_503_when_api_key_not_configured(monkeypatch):
+    monkeypatch.setattr(
+        "flagship_chat_assistant.app.APP_API_KEY",
+        "",
+    )
+
+    async def send_request():
+        transport = httpx.ASGITransport(app=flagship_app)
+        async with httpx.AsyncClient(
+            transport=transport,
+            base_url="http://testserver",
+        ) as client:
+            return await client.post(
+                "/chat",
+                headers={"X-API-Key": "test-secret"},
+                json={"message": "Where should I store API keys?"},
+            )
+
+    response = asyncio.run(send_request())
+
+    assert response.status_code == 503
+
+
+def test_chat_rejects_blank_message(monkeypatch):
+    monkeypatch.setattr(
+        "flagship_chat_assistant.app.APP_API_KEY",
+        "test-secret",
+    )
+
+    async def send_request():
+        transport = httpx.ASGITransport(app=flagship_app)
+        async with httpx.AsyncClient(
+            transport=transport,
+            base_url="http://testserver",
+        ) as client:
+            return await client.post(
+                "/chat",
+                headers={"X-API-Key": "test-secret"},
+                json={"message": "   "},
+            )
+
+    response = asyncio.run(send_request())
+
+    assert response.status_code == 422

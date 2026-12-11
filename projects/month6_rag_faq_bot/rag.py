@@ -6,8 +6,7 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 
 FAQ_PATH = Path(__file__).with_name("faqs.json")
-MIN_SCORE = 0.08
-
+MIN_SCORE = 0.12
 
 def load_faqs() -> List[Dict[str, str]]:
     with FAQ_PATH.open("r", encoding="utf-8") as file:
